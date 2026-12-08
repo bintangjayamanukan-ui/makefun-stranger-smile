@@ -22,6 +22,13 @@ function main(): void {
   if (/\s{2,}/.test(trimmed) || /https?:\/\//.test(trimmed)) {
     throw new Error("Sentence must be a clean single sentence with no links.");
   }
+  // Exactly one sentence: a single sentence-terminating mark, at the end.
+  const terminators = (trimmed.match(/[.!?]/g) ?? []).length;
+  if (terminators !== 1 || !/[.!?]$/.test(trimmed)) {
+    throw new Error(
+      `Entry must be exactly one sentence, found ${terminators} terminators.`,
+    );
+  }
 
   mkdirSync(dirname(OUT_PATH), { recursive: true });
   writeFileSync(OUT_PATH, trimmed + "\n", "utf8");
